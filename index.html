@@ -148,19 +148,26 @@
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
-    async function callBackendChat(promptText) {
+    async function callBackendChat(promptText, approvedFlag = false) {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           prompt: promptText,
           mode: modeEl.value,
-          model: modelEl.value
+          model: modelEl.value,
+          useSearch: Boolean(document.getElementById("optSearch")?.checked),
+          useWebhook: Boolean(document.getElementById("optHook")?.checked),
+          approved: Boolean(approvedFlag),
+          webhookUrl: document.getElementById("hookUrl")?.value.trim() || ""
         })
       });
+
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
-      return data.reply || "No response received.";
+      if (!res.ok) {
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      return data;
     }
 
     async function handleTurn(text) {
@@ -193,8 +200,8 @@
       sendBtnEl.disabled = true;
       sendBtnEl.textContent = "...";
       try {
-        const reply = await callBackendChat(text);
-        addMsg(reply, "bot");
+        const data = await callBackendChat(text);
+        addMsg(data.reply || "No response received.", "bot");
       } catch (err) {
         addMsg(`Backend Error: ${err.message}`, "bot");
       } finally {
@@ -209,19 +216,22 @@
       approvalBoxEl.classList.remove("active");
       refreshHeader();
       if (!task) return;
-      if (task.hookUrl) {
-        try {
-          const r = await fetch(task.hookUrl, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ prompt: task.text, approved: true })
-          });
-          addMsg(`Approved & sent to webhook (Status: ${r.status}).`, "bot");
-        } catch (e) {
-          addMsg(`Approved, but webhook request failed: ${e.message}`, "bot");
-        }
-      } else {
-        addMsg(`Approved & executed: "${task.text}".`, "bot");
+      sendBtnEl.disabled = true;
+      sendBtnEl.textContent = "...";
+      try {
+        const data = await callBackendChat(task.text, true);
+        addMsg(
+          data.webhook?.ok
+            ? `Approved & sent to webhook (Status: ${data.webhook.status || "OK"}).`
+            : (data.webhook?.error || data.reply || "Approved action processed."),
+          "bot"
+        );
+        if (data.reply) addMsg(data.reply, "bot");
+      } catch (e) {
+        addMsg(`Approved, but backend action failed: ${e.message}`, "bot");
+      } finally {
+        sendBtnEl.disabled = false;
+        sendBtnEl.textContent = "Send";
       }
     });
 
