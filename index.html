@@ -148,7 +148,7 @@
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
-    async function callBackendChat(promptText, approvedFlag = false) {
+    async function callBackendChat(promptText, approvedFlag = false, ragEnabled = true) {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -156,7 +156,7 @@
           prompt: promptText,
           mode: modeEl.value,
           model: modelEl.value,
-          useSearch: Boolean(document.getElementById("optSearch")?.checked),
+          useSearch: Boolean(document.getElementById("optSearch")?.checked),\n          useRag: Boolean(ragEnabled),
           useWebhook: Boolean(document.getElementById("optHook")?.checked),
           approved: Boolean(approvedFlag),
           webhookUrl: document.getElementById("hookUrl")?.value.trim() || ""
@@ -219,7 +219,7 @@
       sendBtnEl.disabled = true;
       sendBtnEl.textContent = "...";
       try {
-        const data = await callBackendChat(task.text, true);
+        const data = await callBackendChat(task.text, true, Boolean(document.getElementById("optRag")?.checked));
         addMsg(
           data.webhook?.ok
             ? `Approved & sent to webhook (Status: ${data.webhook.status || "OK"}).`
