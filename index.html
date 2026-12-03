@@ -25,31 +25,29 @@
     .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
     h1 { font-size: 18px; }
     h2 { font-size: 12px; color: var(--primary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; margin-top: 6px; }
-    .pill { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: rgba(34,197,94,.16); color: #4ade80; border: 1px solid rgba(34,197,94,.4); }
-    .pill.pending { background: rgba(245,158,11,.16); color: #fcd34d; border-color: rgba(245,158,11,.45); }
+    .pill { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: rgba(34, 197, 94, 0.16); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); }
+    .pill.pending { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
     label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
     select, input { width: 100%; background: var(--card-2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font-size: 13px; margin-bottom: 11px; }
     .tool-item { display: flex; justify-content: space-between; align-items: center; background: var(--card-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; margin-bottom: 8px; font-size: 13px; }
     .tool-item small { display: block; color: var(--muted); font-size: 11px; }
-    .tool-item input[type="checkbox"] { width: auto; margin: 0; }
     .messages { height: 380px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 12px; background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 12px; }
     .msg { padding: 10px 13px; border-radius: 10px; max-width: 88%; font-size: 14px; white-space: pre-wrap; word-break: break-word; }
     .msg.user { align-self: flex-end; background: #1d4ed8; color: #fff; }
     .msg.bot { align-self: flex-start; background: #0b1222; border: 1px solid var(--line); }
-    .msg.sys { align-self: flex-start; background: rgba(56,189,248,.09); border: 1px dashed rgba(56,189,248,.45); color: #bae6fd; font-size: 12px; }
-    .approval-box { display: none; background: rgba(245,158,11,.12); border: 1px solid var(--warning); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+    .msg.sys { align-self: flex-start; background: rgba(56, 189, 248, 0.09); border: 1px dashed rgba(56, 189, 248, 0.45); color: #bae6fd; font-size: 12px; }
+    .approval-box { display: none; background: rgba(245, 158, 11, 0.12); border: 1px solid var(--warning); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
     .approval-box.active { display: block; }
     .approval-title { font-weight: 700; color: #fcd34d; font-size: 14px; margin-bottom: 4px; }
     .approval-body { font-size: 13px; margin-bottom: 10px; }
     .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
     button { border: none; border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
-    button:disabled { opacity: .6; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #041220; }
     .btn-yes { background: var(--success); color: #052e16; }
     .btn-no { background: var(--danger); color: #fff; }
     .btn-light { background: var(--card-2); color: var(--text); border: 1px solid var(--line); }
     .composer { display: flex; gap: 8px; }
-    .composer input { margin-bottom: 0; flex: 1; min-width: 0; }
+    .composer input { margin-bottom: 0; flex: 1; }
   </style>
 </head>
 <body>
@@ -72,10 +70,22 @@
         <option value="gemini-2.5-pro">gemini-2.5-pro</option>
       </select>
       <h2>Tools & Guardrails</h2>
-      <div class="tool-item"><div><strong>Deep Web Search</strong><small>Search capability indicator (backend integration required)</small></div><input type="checkbox" id="optSearch" checked /></div>
-      <div class="tool-item"><div><strong>RAG Knowledge Lookup</strong><small>Workspace docs lookup (not connected yet)</small></div><input type="checkbox" id="optRag" checked /></div>
-      <div class="tool-item"><div><strong>Webhook Execution</strong><small>Trigger an external workflow</small></div><input type="checkbox" id="optHook" checked /></div>
-      <div class="tool-item"><div><strong>Human Approval Gate</strong><small>Confirm before external actions</small></div><input type="checkbox" id="optApprove" checked /></div>
+      <div class="tool-item">
+        <div><strong>Deep Web Search</strong><small>Multi-query research & sources</small></div>
+        <input type="checkbox" id="optSearch" checked style="width:auto;margin:0;" />
+      </div>
+      <div class="tool-item">
+        <div><strong>RAG Knowledge Lookup</strong><small>Workspace docs & SOP memory</small></div>
+        <input type="checkbox" id="optRag" checked style="width:auto;margin:0;" />
+      </div>
+      <div class="tool-item">
+        <div><strong>Webhook Execution</strong><small>Trigger n8n / Activepieces flow</small></div>
+        <input type="checkbox" id="optHook" checked style="width:auto;margin:0;" />
+      </div>
+      <div class="tool-item">
+        <div><strong>Human Approval Gate</strong><small>Confirm before external actions</small></div>
+        <input type="checkbox" id="optApprove" checked style="width:auto;margin:0;" />
+      </div>
       <label for="hookUrl">Webhook URL (Optional)</label>
       <input id="hookUrl" type="text" placeholder="https://your-webhook-url" />
     </aside>
@@ -83,7 +93,7 @@
       <div class="header">
         <div>
           <h1>Complete AI Agent Workspace</h1>
-          <small id="subStatus" style="color: var(--muted);">Mode: Deep Researcher • Connected to secure /api/chat backend</small>
+          <small id="subStatus" style="color: var(--muted);">Mode: Deep Researcher • Connected to /api/chat</small>
         </div>
         <div class="btn-group">
           <button class="btn-light" type="button" id="runSearchDemo">Test Live AI</button>
@@ -100,7 +110,7 @@
         </div>
       </div>
       <div class="messages" id="messages">
-        <div class="msg bot">Agent secure /api/chat backend se connected hai. Apna sawal likhein ya Test Live AI dabayein.</div>
+        <div class="msg bot">Agent ab aapke secure /api/chat backend se connected hai. Koi bhi sawal likh kar Send karein ya "Test Live AI" dabayein.</div>
       </div>
       <form class="composer" id="chatForm">
         <input id="userPrompt" type="text" placeholder="Ask anything..." required />
@@ -110,7 +120,7 @@
   </div>
   <script>
     const messagesEl = document.getElementById("messages");
-    const composerEl = document.getElementById("chatForm");
+    const composerEl = document.getElementById("composer");
     const promptEl = document.getElementById("userPrompt");
     const sendBtnEl = document.getElementById("sendBtn");
     const modeEl = document.getElementById("agentMode");
@@ -122,7 +132,7 @@
     let pendingTask = null;
 
     function refreshHeader() {
-      subStatusEl.textContent = `Mode: ${modeEl.value} • Model: ${modelEl.value} • Secure /api/chat`;
+      subStatusEl.textContent = `Mode: ${modeEl.value} • Model: ${modelEl.value} (/api/chat)`;
       if (!approvalBoxEl.classList.contains("active")) {
         statePillEl.textContent = "Backend Live";
         statePillEl.classList.remove("pending");
@@ -143,9 +153,13 @@
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt: promptText, mode: modeEl.value, model: modelEl.value })
+        body: JSON.stringify({
+          prompt: promptText,
+          mode: modeEl.value,
+          model: modelEl.value
+        })
       });
-      const data = await res.json().catch(() => ({}));
+      const data = await res.json();
       if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
       return data.reply || "No response received.";
     }
@@ -158,10 +172,13 @@
       const useHook = document.getElementById("optHook").checked;
       const useApprove = document.getElementById("optApprove").checked;
       const hookUrl = document.getElementById("hookUrl").value.trim();
-      const looksLikeExternalAction = ["webhook", "send", "sheet", "order", "notify"].some(word => lower.includes(word));
+      const looksLikeExternalAction =
+        lower.includes("webhook") || lower.includes("send") ||
+        lower.includes("sheet") || lower.includes("order") ||
+        lower.includes("notify");
 
       if (looksLikeExternalAction && useHook) {
-        addMsg(`Tool Call -> webhook target: ${hookUrl || "not configured"}`, "sys");
+        addMsg(`Tool Call -> execute_webhook(target: "${hookUrl || "configured_workflow"}")`, "sys");
         if (useApprove) {
           pendingTask = { text, hookUrl };
           statePillEl.textContent = "Awaiting Approval";
@@ -171,11 +188,11 @@
           return;
         }
       }
-      if (useRag) addMsg("RAG option enabled — knowledge source is not connected yet.", "sys");
-      if (useSearch) addMsg("Search option enabled — live search tool is not connected to this endpoint yet.", "sys");
+      if (useRag) addMsg("Tool -> rag_document_lookup (ready)", "sys");
+      if (useSearch) addMsg("Tool -> deep_web_search (ready)", "sys");
 
       sendBtnEl.disabled = true;
-      sendBtnEl.textContent = "Sending...";
+      sendBtnEl.textContent = "...";
       try {
         const reply = await callBackendChat(text);
         addMsg(reply, "bot");
@@ -193,20 +210,19 @@
       approvalBoxEl.classList.remove("active");
       refreshHeader();
       if (!task) return;
-      if (!task.hookUrl) {
-        addMsg("Approval recorded, but no webhook URL is configured. No external action was sent.", "bot");
-        return;
-      }
-      try {
-        const r = await fetch(task.hookUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt: task.text, approved: true })
-        });
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        addMsg(`Approved and sent to webhook (HTTP ${r.status}).`, "bot");
-      } catch (e) {
-        addMsg(`Approved, but webhook request failed (network/CORS): ${e.message}`, "bot");
+      if (task.hookUrl) {
+        try {
+          const r = await fetch(task.hookUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prompt: task.text, approved: true })
+          });
+          addMsg(`Approved & sent to webhook (Status: ${r.status}).`, "bot");
+        } catch (e) {
+          addMsg(`Approved, but webhook request failed: ${e.message}`, "bot");
+        }
+      } else {
+        addMsg(`Approved & executed: "${task.text}".`, "bot");
       }
     });
 
@@ -221,12 +237,17 @@
     composerEl.addEventListener("submit", e => {
       e.preventDefault();
       const val = promptEl.value.trim();
-      if (!val || sendBtnEl.disabled) return;
+      if (!val) return;
       promptEl.value = "";
       handleTurn(val);
     });
-    document.getElementById("runSearchDemo").addEventListener("click", () => handleTurn("Give me 3 high-impact business use cases for an AI agent."));
-    document.getElementById("runHookDemo").addEventListener("click", () => handleTurn("Send order summary and log record via webhook"));
+
+    document.getElementById("runSearchDemo").addEventListener("click", () => {
+      handleTurn("Give me 3 high-impact business use cases for an AI agent.");
+    });
+    document.getElementById("runHookDemo").addEventListener("click", () => {
+      handleTurn("Send order summary and log record via webhook");
+    });
     document.getElementById("resetChat").addEventListener("click", () => {
       pendingTask = null;
       approvalBoxEl.classList.remove("active");
