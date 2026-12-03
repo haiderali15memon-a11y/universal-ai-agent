@@ -200,8 +200,13 @@
       sendBtnEl.disabled = true;
       sendBtnEl.textContent = "...";
       try {
-        const data = await callBackendChat(text);
+        const data = await callBackendChat(text, false, useRag);
         addMsg(data.reply || "No response received.", "bot");
+        if (data.knowledge?.enabled) {
+          addMsg(data.knowledge.count > 0
+            ? `Knowledge lookup: ${data.knowledge.count} relevant passage(s) used.`
+            : `Knowledge lookup: no matching passages. ${data.knowledge.error || ""}`, "sys");
+        }
       } catch (err) {
         addMsg(`Backend Error: ${err.message}`, "bot");
       } finally {
