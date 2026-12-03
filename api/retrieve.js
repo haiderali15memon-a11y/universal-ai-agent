@@ -31,7 +31,10 @@ async function createEmbedding(query, apiKey) {
       },
       body: JSON.stringify({
         content: { parts: [{ text: query }] },
-        output_dimensionality: DIMENSIONS,
+        embedContentConfig: {
+          outputDimensionality: DIMENSIONS,
+          taskType: "RETRIEVAL_QUERY",
+        },
       }),
       signal: controller.signal,
     });
