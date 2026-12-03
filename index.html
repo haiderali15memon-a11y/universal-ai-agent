@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Agent Studio - index.html</title>
+  <title>Complete AI Agent Workspace</title>
   <style>
     :root {
       --bg: #090e1a;
@@ -17,182 +17,39 @@
       --danger: #ef4444;
       --line: #243254;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 16px;
-      line-height: 1.5;
-    }
-
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 340px 1fr;
-      gap: 16px;
-    }
-
-    @media (max-width: 900px) {
-      .container { grid-template-columns: 1fr; }
-    }
-
-    .box {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 16px;
-    }
-
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding-bottom: 12px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid var(--line);
-    }
-
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 16px; line-height: 1.5; }
+    .container { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 340px 1fr; gap: 16px; }
+    @media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
+    .box { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+    .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
     h1 { font-size: 18px; }
-    h2 {
-      font-size: 12px;
-      color: var(--primary);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin-bottom: 8px;
-      margin-top: 6px;
-    }
-
-    .pill {
-      font-size: 12px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--primary);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-    }
-
-    .pill.pending {
-      background: rgba(245, 158, 11, 0.16);
-      color: #fcd34d;
-      border-color: rgba(245, 158, 11, 0.45);
-    }
-
-    label {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    select, input {
-      width: 100%;
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 13px;
-      margin-bottom: 11px;
-    }
-
-    .tool-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--card-2);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 9px 12px;
-      margin-bottom: 8px;
-      font-size: 13px;
-    }
-
-    .tool-item small {
-      display: block;
-      color: var(--muted);
-      font-size: 11px;
-    }
-
-    .messages {
-      height: 380px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      padding: 12px;
-      background: var(--card-2);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      margin-bottom: 12px;
-    }
-
-    .msg {
-      padding: 10px 13px;
-      border-radius: 10px;
-      max-width: 88%;
-      font-size: 14px;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .msg.user {
-      align-self: flex-end;
-      background: #1d4ed8;
-      color: #fff;
-    }
-
-    .msg.bot {
-      align-self: flex-start;
-      background: #0b1222;
-      border: 1px solid var(--line);
-    }
-
-    .msg.sys {
-      align-self: flex-start;
-      background: rgba(56, 189, 248, 0.09);
-      border: 1px dashed rgba(56, 189, 248, 0.45);
-      color: #bae6fd;
-      font-size: 12px;
-    }
-
-    .approval-box {
-      display: none;
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid var(--warning);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-
+    h2 { font-size: 12px; color: var(--primary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; margin-top: 6px; }
+    .pill { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: rgba(34,197,94,.16); color: #4ade80; border: 1px solid rgba(34,197,94,.4); }
+    .pill.pending { background: rgba(245,158,11,.16); color: #fcd34d; border-color: rgba(245,158,11,.45); }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    select, input { width: 100%; background: var(--card-2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font-size: 13px; margin-bottom: 11px; }
+    .tool-item { display: flex; justify-content: space-between; align-items: center; background: var(--card-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; margin-bottom: 8px; font-size: 13px; }
+    .tool-item small { display: block; color: var(--muted); font-size: 11px; }
+    .tool-item input[type="checkbox"] { width: auto; margin: 0; }
+    .messages { height: 380px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 12px; background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 12px; }
+    .msg { padding: 10px 13px; border-radius: 10px; max-width: 88%; font-size: 14px; white-space: pre-wrap; word-break: break-word; }
+    .msg.user { align-self: flex-end; background: #1d4ed8; color: #fff; }
+    .msg.bot { align-self: flex-start; background: #0b1222; border: 1px solid var(--line); }
+    .msg.sys { align-self: flex-start; background: rgba(56,189,248,.09); border: 1px dashed rgba(56,189,248,.45); color: #bae6fd; font-size: 12px; }
+    .approval-box { display: none; background: rgba(245,158,11,.12); border: 1px solid var(--warning); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
     .approval-box.active { display: block; }
     .approval-title { font-weight: 700; color: #fcd34d; font-size: 14px; margin-bottom: 4px; }
     .approval-body { font-size: 13px; margin-bottom: 10px; }
-
     .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
-
-    button {
-      border: none;
-      border-radius: 10px;
-      padding: 9px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
+    button { border: none; border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #041220; }
     .btn-yes { background: var(--success); color: #052e16; }
     .btn-no { background: var(--danger); color: #fff; }
     .btn-light { background: var(--card-2); color: var(--text); border: 1px solid var(--line); }
-
     .composer { display: flex; gap: 8px; }
-    .composer input { margin-bottom: 0; flex: 1; }
+    .composer input { margin-bottom: 0; flex: 1; min-width: 0; }
   </style>
 </head>
 <body>
@@ -200,9 +57,8 @@
     <aside class="box">
       <div class="header">
         <h1>Agent Setup</h1>
-        <span class="pill" id="statePill">Demo Mode</span>
+        <span class="pill" id="statePill">Backend Live</span>
       </div>
-
       <h2>Mode & Engine</h2>
       <label for="agentMode">Agent Mode</label>
       <select id="agentMode">
@@ -210,66 +66,31 @@
         <option value="Sales & Ops Agent">Sales & Ops Agent</option>
         <option value="All-Purpose Assistant">All-Purpose Assistant</option>
       </select>
-
       <label for="geminiModel">Gemini Model</label>
       <select id="geminiModel">
         <option value="gemini-2.5-flash">gemini-2.5-flash</option>
         <option value="gemini-2.5-pro">gemini-2.5-pro</option>
       </select>
-
-      <label for="geminiKey">Gemini API Key (Optional for Live Reply)</label>
-      <input id="geminiKey" type="password" placeholder="Leave blank for instant Demo Mode" />
-
       <h2>Tools & Guardrails</h2>
-      <div class="tool-item">
-        <div>
-          <strong>Deep Web Search</strong>
-          <small>Multi-query research & sources</small>
-        </div>
-        <input type="checkbox" id="optSearch" checked style="width:auto;margin:0;" />
-      </div>
-
-      <div class="tool-item">
-        <div>
-          <strong>RAG Knowledge Lookup</strong>
-          <small>Workspace docs & SOP memory</small>
-        </div>
-        <input type="checkbox" id="optRag" checked style="width:auto;margin:0;" />
-      </div>
-
-      <div class="tool-item">
-        <div>
-          <strong>Webhook Execution</strong>
-          <small>Trigger n8n / Activepieces flow</small>
-        </div>
-        <input type="checkbox" id="optHook" checked style="width:auto;margin:0;" />
-      </div>
-
-      <div class="tool-item">
-        <div>
-          <strong>Human Approval Gate</strong>
-          <small>Confirm before external actions</small>
-        </div>
-        <input type="checkbox" id="optApprove" checked style="width:auto;margin:0;" />
-      </div>
-
+      <div class="tool-item"><div><strong>Deep Web Search</strong><small>Search capability indicator (backend integration required)</small></div><input type="checkbox" id="optSearch" checked /></div>
+      <div class="tool-item"><div><strong>RAG Knowledge Lookup</strong><small>Workspace docs lookup (not connected yet)</small></div><input type="checkbox" id="optRag" checked /></div>
+      <div class="tool-item"><div><strong>Webhook Execution</strong><small>Trigger an external workflow</small></div><input type="checkbox" id="optHook" checked /></div>
+      <div class="tool-item"><div><strong>Human Approval Gate</strong><small>Confirm before external actions</small></div><input type="checkbox" id="optApprove" checked /></div>
       <label for="hookUrl">Webhook URL (Optional)</label>
       <input id="hookUrl" type="text" placeholder="https://your-webhook-url" />
     </aside>
-
     <main class="box">
       <div class="header">
         <div>
           <h1>Complete AI Agent Workspace</h1>
-          <small id="subStatus" style="color: var(--muted);">Mode: Deep Researcher • Live API: Off (Demo Simulation)</small>
+          <small id="subStatus" style="color: var(--muted);">Mode: Deep Researcher • Connected to secure /api/chat backend</small>
         </div>
         <div class="btn-group">
-          <button class="btn-light" type="button" id="runSearchDemo">Test Search</button>
+          <button class="btn-light" type="button" id="runSearchDemo">Test Live AI</button>
           <button class="btn-light" type="button" id="runHookDemo">Test Approval</button>
           <button class="btn-light" type="button" id="resetChat">Reset</button>
         </div>
       </div>
-
       <div class="approval-box" id="approvalBox">
         <div class="approval-title">Human Approval Required</div>
         <div class="approval-body" id="approvalBody"></div>
@@ -278,44 +99,37 @@
           <button class="btn-no" type="button" id="rejectAction">Reject</button>
         </div>
       </div>
-
       <div class="messages" id="messages">
-        <div class="msg bot">index.html Chrome mein open hai. Bina API key ke bhi aap "Test Search" aur "Test Approval" check kar sakte hain, aur left side mein Gemini API key daal kar live replies bhi le sakte hain.</div>
+        <div class="msg bot">Agent secure /api/chat backend se connected hai. Apna sawal likhein ya Test Live AI dabayein.</div>
       </div>
-
-      <form class="composer" id="composer">
-        <input id="userPrompt" type="text" placeholder="Ask a question, research a topic, or trigger a workflow..." required />
-        <button class="btn-primary" type="submit">Send</button>
+      <form class="composer" id="chatForm">
+        <input id="userPrompt" type="text" placeholder="Ask anything..." required />
+        <button class="btn-primary" type="submit" id="sendBtn">Send</button>
       </form>
     </main>
   </div>
-
   <script>
     const messagesEl = document.getElementById("messages");
-    const composerEl = document.getElementById("composer");
+    const composerEl = document.getElementById("chatForm");
     const promptEl = document.getElementById("userPrompt");
+    const sendBtnEl = document.getElementById("sendBtn");
     const modeEl = document.getElementById("agentMode");
     const modelEl = document.getElementById("geminiModel");
-    const keyEl = document.getElementById("geminiKey");
     const subStatusEl = document.getElementById("subStatus");
     const statePillEl = document.getElementById("statePill");
     const approvalBoxEl = document.getElementById("approvalBox");
     const approvalBodyEl = document.getElementById("approvalBody");
-
     let pendingTask = null;
 
     function refreshHeader() {
-      const hasKey = keyEl.value.trim().length > 0;
-      subStatusEl.textContent = `Mode: ${modeEl.value} • Live API: ${hasKey ? "On (" + modelEl.value + ")" : "Off (Demo Simulation)"}`;
+      subStatusEl.textContent = `Mode: ${modeEl.value} • Model: ${modelEl.value} • Secure /api/chat`;
       if (!approvalBoxEl.classList.contains("active")) {
-        statePillEl.textContent = hasKey ? "Live Ready" : "Demo Mode";
+        statePillEl.textContent = "Backend Live";
         statePillEl.classList.remove("pending");
       }
     }
-
     modeEl.addEventListener("change", refreshHeader);
     modelEl.addEventListener("change", refreshHeader);
-    keyEl.addEventListener("input", refreshHeader);
 
     function addMsg(text, role = "bot") {
       const div = document.createElement("div");
@@ -325,61 +139,29 @@
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
-    async function callGeminiLive(promptText, useSearch) {
-      const apiKey = keyEl.value.trim();
-      const model = modelEl.value;
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-      const body = {
-        systemInstruction: {
-          parts: [{ text: `You are a helpful AI agent acting in mode: ${modeEl.value}. Answer clearly and concisely.` }]
-        },
-        contents: [
-          {
-            role: "user",
-            parts: [{ text: promptText }]
-          }
-        ]
-      };
-
-      if (useSearch) {
-        body.tools = [{ google_search: {} }];
-      }
-
-      const res = await fetch(endpoint, {
+    async function callBackendChat(promptText) {
+      const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body)
+        body: JSON.stringify({ prompt: promptText, mode: modeEl.value, model: modelEl.value })
       });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error?.message || `HTTP ${res.status}`);
-      }
-
-      const parts = data.candidates?.[0]?.content?.parts || [];
-      return parts.map(p => p.text).filter(Boolean).join("\n") || "No text returned.";
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      return data.reply || "No response received.";
     }
 
     async function handleTurn(text) {
       addMsg(text, "user");
       const lower = text.toLowerCase();
-
       const useSearch = document.getElementById("optSearch").checked;
       const useRag = document.getElementById("optRag").checked;
       const useHook = document.getElementById("optHook").checked;
       const useApprove = document.getElementById("optApprove").checked;
       const hookUrl = document.getElementById("hookUrl").value.trim();
-
-      const looksLikeExternalAction =
-        lower.includes("webhook") ||
-        lower.includes("send") ||
-        lower.includes("sheet") ||
-        lower.includes("order") ||
-        lower.includes("notify");
+      const looksLikeExternalAction = ["webhook", "send", "sheet", "order", "notify"].some(word => lower.includes(word));
 
       if (looksLikeExternalAction && useHook) {
-        addMsg(`Tool Call -> execute_webhook(target: "${hookUrl || "configured_workflow"}")`, "sys");
+        addMsg(`Tool Call -> webhook target: ${hookUrl || "not configured"}`, "sys");
         if (useApprove) {
           pendingTask = { text, hookUrl };
           statePillEl.textContent = "Awaiting Approval";
@@ -389,31 +171,20 @@
           return;
         }
       }
+      if (useRag) addMsg("RAG option enabled — knowledge source is not connected yet.", "sys");
+      if (useSearch) addMsg("Search option enabled — live search tool is not connected to this endpoint yet.", "sys");
 
-      if (useRag) {
-        addMsg("Tool Call -> rag_document_lookup(top_k: 5)", "sys");
+      sendBtnEl.disabled = true;
+      sendBtnEl.textContent = "Sending...";
+      try {
+        const reply = await callBackendChat(text);
+        addMsg(reply, "bot");
+      } catch (err) {
+        addMsg(`Backend Error: ${err.message}`, "bot");
+      } finally {
+        sendBtnEl.disabled = false;
+        sendBtnEl.textContent = "Send";
       }
-      if (useSearch) {
-        addMsg("Tool Call -> deep_web_search(queries: [prompt])", "sys");
-      }
-
-      if (keyEl.value.trim()) {
-        addMsg("Calling Gemini API...", "sys");
-        try {
-          const liveReply = await callGeminiLive(text, useSearch);
-          addMsg(liveReply, "bot");
-        } catch (err) {
-          addMsg(`API Error: ${err.message}`, "bot");
-        }
-        return;
-      }
-
-      addMsg(
-        `[${modeEl.value} | Demo Mode]\n` +
-        `Prompt received: "${text}"\n` +
-        `• Search: ${useSearch ? "Enabled" : "Off"} | RAG: ${useRag ? "Enabled" : "Off"} | Webhook: ${useHook ? "Enabled" : "Off"}\n` +
-        `• Tip: Add a Gemini API key on the left for real live responses in Chrome.`
-      );
     }
 
     document.getElementById("approveAction").addEventListener("click", async () => {
@@ -421,21 +192,21 @@
       pendingTask = null;
       approvalBoxEl.classList.remove("active");
       refreshHeader();
-
       if (!task) return;
-      if (task.hookUrl) {
-        try {
-          const r = await fetch(task.hookUrl, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ prompt: task.text, approved: true })
-          });
-          addMsg(`Approved & sent to webhook (Status: ${r.status}).`, "bot");
-        } catch (e) {
-          addMsg(`Approved, but webhook request failed in browser (CORS/network): ${e.message}`, "bot");
-        }
-      } else {
-        addMsg(`Approved & executed locally (simulated): "${task.text}".`, "bot");
+      if (!task.hookUrl) {
+        addMsg("Approval recorded, but no webhook URL is configured. No external action was sent.", "bot");
+        return;
+      }
+      try {
+        const r = await fetch(task.hookUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt: task.text, approved: true })
+        });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        addMsg(`Approved and sent to webhook (HTTP ${r.status}).`, "bot");
+      } catch (e) {
+        addMsg(`Approved, but webhook request failed (network/CORS): ${e.message}`, "bot");
       }
     });
 
@@ -447,22 +218,15 @@
       addMsg(`Rejected by user: "${rejectedText}". Action cancelled.`, "bot");
     });
 
-    composerEl.addEventListener("submit", (e) => {
+    composerEl.addEventListener("submit", e => {
       e.preventDefault();
       const val = promptEl.value.trim();
-      if (!val) return;
+      if (!val || sendBtnEl.disabled) return;
       promptEl.value = "";
       handleTurn(val);
     });
-
-    document.getElementById("runSearchDemo").addEventListener("click", () => {
-      handleTurn("Compare top multi-tool AI agent architectures and search tools");
-    });
-
-    document.getElementById("runHookDemo").addEventListener("click", () => {
-      handleTurn("Send order summary and log record via webhook");
-    });
-
+    document.getElementById("runSearchDemo").addEventListener("click", () => handleTurn("Give me 3 high-impact business use cases for an AI agent."));
+    document.getElementById("runHookDemo").addEventListener("click", () => handleTurn("Send order summary and log record via webhook"));
     document.getElementById("resetChat").addEventListener("click", () => {
       pendingTask = null;
       approvalBoxEl.classList.remove("active");
@@ -470,7 +234,6 @@
       messagesEl.innerHTML = "";
       addMsg("Workspace reset.", "bot");
     });
-
     refreshHeader();
   </script>
 </body>
