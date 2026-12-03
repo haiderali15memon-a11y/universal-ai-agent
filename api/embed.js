@@ -41,7 +41,9 @@ export default async function handler(req, res) {
       },
       body: JSON.stringify({
         content: { parts: [{ text: cleanText }] },
-        output_dimensionality: EMBEDDING_DIMENSIONS,
+        embedContentConfig: {
+          outputDimensionality: EMBEDDING_DIMENSIONS,
+        },
       }),
       signal: controller.signal,
     });
