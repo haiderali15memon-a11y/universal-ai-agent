@@ -9,38 +9,49 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { prompt, mode = "All-Purpose Assistant", model = "gemini-2.5-flash" } = req.body || {};
-    if (!prompt) {
+    const {
+      prompt,
+      mode = "All-Purpose Assistant",
+      model = "gemini-3.8-flash"
+    } = req.body || {};
+
+    if (!prompt || typeof prompt !== "string") {
       return res.status(400).json({ error: "Prompt is required" });
     }
 
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-      model
-    )}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-    const googleRes = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        systemInstruction: {
-          parts: [{ text: `You are an AI agent in mode: ${mode}. Reply clearly.` }]
+    const googleRes = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/interactions",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
         },
-        contents: [{ role: "user", parts: [{ text: prompt }] }]
-      })
-    });
+        body: JSON.stringify({
+          model: model || "gemini-3.8-flash",
+          input: prompt,
+          system_instruction: `You are an AI agent in mode: ${mode}. Reply clearly and helpfully.`
+        })
+      }
+    );
 
     const data = await googleRes.json();
+
     if (!googleRes.ok) {
       return res.status(googleRes.status).json({
-        error: data.error?.message || "Gemini API error"
+        error: data.error?.message || data.message || "Gemini Interactions API error"
       });
     }
 
     const reply =
-      data.candidates?.[0]?.content?.parts
-        ?.map((p) => p.text)
-        .filter(Boolean)
-        .join("\n") || "Empty response";
+      data.output_text ||
+      (data.steps || [])
+        .filter((step) => step.type === "model_output")
+        .flatMap((step) => step.content || [])
+        .filter((part) => part.type === "text" && part.text)
+        .map((part) => part.text)
+        .join("\n") ||
+      "Empty response";
 
     return res.status(200).json({ reply });
   } catch (err) {
