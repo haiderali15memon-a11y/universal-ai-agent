@@ -40,7 +40,7 @@ function splitIntoChunks(input) {
   return chunks;
 }
 
-async function createEmbedding(text, apiKey) {
+async function createEmbedding(text, apiKey, title) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 18000);
 
@@ -53,7 +53,11 @@ async function createEmbedding(text, apiKey) {
       },
       body: JSON.stringify({
         content: { parts: [{ text }] },
-        output_dimensionality: DIMENSIONS,
+        embedContentConfig: {
+          outputDimensionality: DIMENSIONS,
+          taskType: "RETRIEVAL_DOCUMENT",
+          title: title || "Untitled document",
+        },
       }),
       signal: controller.signal,
     });
@@ -150,7 +154,7 @@ export default async function handler(req, res) {
     const embeddings = await mapWithConcurrency(
       chunks,
       EMBEDDING_CONCURRENCY,
-      (chunk) => createEmbedding(chunk, apiKey)
+      (chunk) => createEmbedding(chunk, apiKey, title || "Untitled document")
     );
 
     for (let index = 0; index < chunks.length; index++) {
