@@ -156,7 +156,8 @@
           prompt: promptText,
           mode: modeEl.value,
           model: modelEl.value,
-          useSearch: Boolean(document.getElementById("optSearch")?.checked),\n          useRag: Boolean(ragEnabled),
+          useSearch: Boolean(document.getElementById("optSearch")?.checked),
+          useRag: Boolean(ragEnabled),
           useWebhook: Boolean(document.getElementById("optHook")?.checked),
           approved: Boolean(approvedFlag),
           webhookUrl: document.getElementById("hookUrl")?.value.trim() || ""
