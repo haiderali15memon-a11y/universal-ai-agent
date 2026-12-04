@@ -555,19 +555,32 @@ export default async function handler(req, res) {
     ? requestedModel
     : PRIMARY_MODEL;
 
-  const streamed = await streamInteraction({
+  const responseMeta = {
+    sources: searchSources,
+    knowledge: { enabled: useRag === true, ...(ragStatus || { ok: false, count: 0 }) },
+    knowledgeSources,
+    webhook: webhookStatus,
+  };
+
+  let streamed = await streamInteraction({
     apiKey,
     model: selectedModel,
     systemInstruction,
     inputText: finalInput,
-    responseMeta: {
-      sources: searchSources,
-      knowledge: { enabled: useRag === true, ...(ragStatus || { ok: false, count: 0 }) },
-      knowledgeSources,
-      webhook: webhookStatus,
-    },
+    responseMeta,
     res,
   });
+
+  if (!streamed.ok && selectedModel !== FALLBACK_MODEL) {
+    streamed = await streamInteraction({
+      apiKey,
+      model: FALLBACK_MODEL,
+      systemInstruction,
+      inputText: finalInput,
+      responseMeta: { ...responseMeta, fallbackUsed: true },
+      res,
+    });
+  }
 
   if (!streamed.ok) {
     return res.status(streamed.status || 503).json({ error: streamed.error });
