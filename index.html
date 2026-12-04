@@ -238,6 +238,10 @@
           messagesEl.scrollTop = messagesEl.scrollHeight;
         });
         if (!replyEl.textContent) replyEl.textContent = data.reply || "No response received.";
+        if (data.timing) {
+          const first = data.timing.firstTokenMs == null ? "not received" : (data.timing.firstTokenMs / 1000).toFixed(2) + "s";
+          addMsg(`Response timing: first token ${first} • total ${(data.timing.totalMs / 1000).toFixed(2)}s`, "sys");
+        }
         if (data.knowledge?.enabled) {
           addMsg(data.knowledge.count > 0
             ? `Knowledge lookup: ${data.knowledge.count} relevant passage(s) used.`
@@ -266,6 +270,10 @@
           messagesEl.scrollTop = messagesEl.scrollHeight;
         });
         if (!replyEl.textContent) replyEl.textContent = data.reply || "Approved action processed.";
+        if (data.timing) {
+          const first = data.timing.firstTokenMs == null ? "not received" : (data.timing.firstTokenMs / 1000).toFixed(2) + "s";
+          addMsg(`Response timing: first token ${first} • total ${(data.timing.totalMs / 1000).toFixed(2)}s`, "sys");
+        }
         if (data.webhook?.ok) addMsg(`Approved & sent to webhook (Status: ${data.webhook.status || "OK"}).`, "sys");
         else if (data.webhook?.error) addMsg(data.webhook.error, "sys");
       } catch (e) {
