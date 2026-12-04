@@ -211,6 +211,8 @@ async function streamInteraction({ apiKey, model, systemInstruction, inputText, 
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   let responseStarted = false;
   let textStarted = false;
+  const requestStartedAt = Date.now();
+  let firstTokenMs = null;
 
   try {
     const upstream = await fetch(INTERACTIONS_URL, {
@@ -224,6 +226,7 @@ async function streamInteraction({ apiKey, model, systemInstruction, inputText, 
         system_instruction: systemInstruction,
         input: inputText,
         stream: true,
+        generation_config: { thinking_level: "low" },
       }),
       signal: controller.signal,
     });
@@ -268,6 +271,7 @@ async function streamInteraction({ apiKey, model, systemInstruction, inputText, 
       if (event.event_type === "step.delta" && event.delta?.type === "text" &&
           typeof event.delta.text === "string" && event.delta.text) {
         textStarted = true;
+        if (firstTokenMs === null) firstTokenMs = Date.now() - requestStartedAt;
         send({ type: "token", text: event.delta.text });
       }
     };
@@ -283,7 +287,7 @@ async function streamInteraction({ apiKey, model, systemInstruction, inputText, 
 
     buffer += decoder.decode();
     if (buffer.trim()) processFrame(buffer);
-    send({ type: "done", modelUsed: model, streamed: textStarted, ...responseMeta });
+    send({ type: "done", modelUsed: model, streamed: textStarted, timing: { firstTokenMs, totalMs: Date.now() - requestStartedAt }, ...responseMeta });
     res.end();
     return { ok: true };
   } catch (error) {
