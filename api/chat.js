@@ -206,7 +206,7 @@ async function callInteraction({ apiKey, model, systemInstruction, inputText }) 
   return { ok: res.ok, status: res.status, data, error };
 }
 
-async function streamInteraction({ apiKey, model, systemInstruction, inputText, res }) {
+async function streamInteraction({ apiKey, model, systemInstruction, inputText, responseMeta = {}, res }) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   let responseStarted = false;
@@ -283,7 +283,7 @@ async function streamInteraction({ apiKey, model, systemInstruction, inputText, 
 
     buffer += decoder.decode();
     if (buffer.trim()) processFrame(buffer);
-    send({ type: "done", modelUsed: model, streamed: textStarted });
+    send({ type: "done", modelUsed: model, streamed: textStarted, ...responseMeta });
     res.end();
     return { ok: true };
   } catch (error) {
@@ -556,6 +556,12 @@ export default async function handler(req, res) {
     model: selectedModel,
     systemInstruction,
     inputText: finalInput,
+    responseMeta: {
+      sources: searchSources,
+      knowledge: { enabled: useRag === true, ...(ragStatus || { ok: false, count: 0 }) },
+      knowledgeSources,
+      webhook: webhookStatus,
+    },
     res,
   });
 
