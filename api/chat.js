@@ -206,6 +206,102 @@ async function callInteraction({ apiKey, model, systemInstruction, inputText }) 
   return { ok: res.ok, status: res.status, data, error };
 }
 
+async function streamInteraction({ apiKey, model, systemInstruction, inputText, res }) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  let responseStarted = false;
+  let textStarted = false;
+
+  try {
+    const upstream = await fetch(INTERACTIONS_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
+      },
+      body: JSON.stringify({
+        model,
+        system_instruction: systemInstruction,
+        input: inputText,
+        stream: true,
+      }),
+      signal: controller.signal,
+    });
+
+    if (!upstream.ok) {
+      const errorData = await upstream.json().catch(() => ({}));
+      return {
+        ok: false,
+        status: upstream.status,
+        error: errorData?.error?.message || errorData?.message || `Gemini API error (${upstream.status})`,
+      };
+    }
+
+    res.status(200);
+    res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+    res.setHeader("Cache-Control", "no-cache, no-transform");
+    res.setHeader("Connection", "keep-alive");
+    res.setHeader("X-Accel-Buffering", "no");
+    responseStarted = true;
+
+    const reader = upstream.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+
+    const send = (payload) => res.write(`data: ${JSON.stringify(payload)}\\n\\n`);
+
+    const processFrame = (frame) => {
+      const dataLine = frame.split(/\\r?\\n/).find((line) => line.startsWith("data:"));
+      if (!dataLine) return;
+      const raw = dataLine.slice(5).trim();
+      if (!raw || raw === "[DONE]") return;
+
+      let event;
+      try { event = JSON.parse(raw); } catch { return; }
+
+      if (event.event_type === "error" || event.error) {
+        const message = event.error?.message || event.error || "Gemini streaming failed.";
+        send({ type: "error", error: String(message) });
+        return;
+      }
+
+      if (event.event_type === "step.delta" && event.delta?.type === "text" &&
+          typeof event.delta.text === "string" && event.delta.text) {
+        textStarted = true;
+        send({ type: "token", text: event.delta.text });
+      }
+    };
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const frames = buffer.split(/\\r?\\n\\r?\\n/);
+      buffer = frames.pop() || "";
+      for (const frame of frames) processFrame(frame);
+    }
+
+    buffer += decoder.decode();
+    if (buffer.trim()) processFrame(buffer);
+    send({ type: "done", modelUsed: model, streamed: textStarted });
+    res.end();
+    return { ok: true };
+  } catch (error) {
+    if (responseStarted) {
+      res.write(`data: ${JSON.stringify({ type: "error", error: error.name === "AbortError" ? "Gemini response timed out." : "Gemini streaming connection failed." })}\\n\\n`);
+      res.end();
+      return { ok: true };
+    }
+    return {
+      ok: false,
+      status: error.name === "AbortError" ? 504 : 503,
+      error: error.name === "AbortError" ? "Gemini request timed out." : "Gemini network request failed.",
+    };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 async function callModelWithRetryAndFallback({
   apiKey,
   requestedModel,
@@ -450,24 +546,22 @@ export default async function handler(req, res) {
 
   const finalInput = `${cleanPrompt}${searchContext}${ragContext}`;
 
-  const result = await callModelWithRetryAndFallback({
+  const requestedModel = typeof model === "string" ? model.trim() : "";
+  const selectedModel = [PRIMARY_MODEL, FALLBACK_MODEL].includes(requestedModel)
+    ? requestedModel
+    : PRIMARY_MODEL;
+
+  const streamed = await streamInteraction({
     apiKey,
-    requestedModel: model,
+    model: selectedModel,
     systemInstruction,
     inputText: finalInput,
+    res,
   });
 
-  if (!result.ok) {
-    return res.status(result.status || 503).json({ error: result.error });
+  if (!streamed.ok) {
+    return res.status(streamed.status || 503).json({ error: streamed.error });
   }
 
-  return res.status(200).json({
-    reply: result.reply,
-    modelUsed: result.modelUsed,
-    fallbackUsed: Boolean(result.fallbackUsed),
-    sources: searchSources,
-    knowledge: { enabled: useRag === true, ...(ragStatus || { ok: false, count: 0 }) },
-    knowledgeSources,
-    webhook: webhookStatus,
-  });
+  return;
 }
