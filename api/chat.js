@@ -251,10 +251,10 @@ async function streamInteraction({ apiKey, model, systemInstruction, inputText, 
     const decoder = new TextDecoder();
     let buffer = "";
 
-    const send = (payload) => res.write(`data: ${JSON.stringify(payload)}\\n\\n`);
+    const send = (payload) => res.write(`data: ${JSON.stringify(payload)}\n\n`);
 
     const processFrame = (frame) => {
-      const dataLine = frame.split(/\\r?\\n/).find((line) => line.startsWith("data:"));
+      const dataLine = frame.split(/\r?\n/).find((line) => line.startsWith("data:"));
       if (!dataLine) return;
       const raw = dataLine.slice(5).trim();
       if (!raw || raw === "[DONE]") return;
@@ -280,7 +280,7 @@ async function streamInteraction({ apiKey, model, systemInstruction, inputText, 
       const { value, done } = await reader.read();
       if (done) break;
       buffer += decoder.decode(value, { stream: true });
-      const frames = buffer.split(/\\r?\\n\\r?\\n/);
+      const frames = buffer.split(/\r?\n\r?\n/);
       buffer = frames.pop() || "";
       for (const frame of frames) processFrame(frame);
     }
@@ -292,7 +292,7 @@ async function streamInteraction({ apiKey, model, systemInstruction, inputText, 
     return { ok: true };
   } catch (error) {
     if (responseStarted) {
-      res.write(`data: ${JSON.stringify({ type: "error", error: error.name === "AbortError" ? "Gemini response timed out." : "Gemini streaming connection failed." })}\\n\\n`);
+      res.write(`data: ${JSON.stringify({ type: "error", error: error.name === "AbortError" ? "Gemini response timed out." : "Gemini streaming connection failed." })}\n\n`);
       res.end();
       return { ok: true };
     }
