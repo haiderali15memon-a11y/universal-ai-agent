@@ -179,7 +179,7 @@
       let finalData = {};
 
       function processFrame(frame) {
-        const dataLine = frame.split(/\\r?\\n/).find(line => line.startsWith("data:"));
+        const dataLine = frame.split(/\r?\n/).find(line => line.startsWith("data:"));
         if (!dataLine) return;
         const raw = dataLine.slice(5).trim();
         if (!raw) return;
@@ -193,7 +193,7 @@
         const { value, done } = await reader.read();
         if (done) break;
         buffer += decoder.decode(value, { stream: true });
-        const frames = buffer.split(/\\r?\\n\\r?\\n/);
+        const frames = buffer.split(/\r?\n\r?\n/);
         buffer = frames.pop() || "";
         for (const frame of frames) processFrame(frame);
       }
