@@ -148,7 +148,7 @@
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
-    async function callBackendChat(promptText, approvedFlag = false, ragEnabled = true) {
+    async function callBackendChat(promptText, approvedFlag = false, ragEnabled = true, onToken = () => {}) {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -164,11 +164,42 @@
         })
       });
 
-      const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || `HTTP ${res.status}`);
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(errorData.error || `HTTP ${res.status}`);
       }
-      return data;
+
+      if (!(res.headers.get("content-type") || "").includes("text/event-stream")) {
+        return await res.json();
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let finalData = {};
+
+      function processFrame(frame) {
+        const dataLine = frame.split(/\\r?\\n/).find(line => line.startsWith("data:"));
+        if (!dataLine) return;
+        const raw = dataLine.slice(5).trim();
+        if (!raw) return;
+        const event = JSON.parse(raw);
+        if (event.type === "token") onToken(event.text || "");
+        else if (event.type === "done") finalData = { ...finalData, ...event };
+        else if (event.type === "error") throw new Error(event.error || "Streaming failed.");
+      }
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const frames = buffer.split(/\\r?\\n\\r?\\n/);
+        buffer = frames.pop() || "";
+        for (const frame of frames) processFrame(frame);
+      }
+      buffer += decoder.decode();
+      if (buffer.trim()) processFrame(buffer);
+      return finalData;
     }
 
     async function handleTurn(text) {
@@ -201,8 +232,12 @@
       sendBtnEl.disabled = true;
       sendBtnEl.textContent = "...";
       try {
-        const data = await callBackendChat(text, false, useRag);
-        addMsg(data.reply || "No response received.", "bot");
+        const replyEl = addMsg("", "bot");
+        const data = await callBackendChat(text, false, useRag, chunk => {
+          replyEl.textContent += chunk;
+          messagesEl.scrollTop = messagesEl.scrollHeight;
+        });
+        if (!replyEl.textContent) replyEl.textContent = data.reply || "No response received.";
         if (data.knowledge?.enabled) {
           addMsg(data.knowledge.count > 0
             ? `Knowledge lookup: ${data.knowledge.count} relevant passage(s) used.`
@@ -225,14 +260,14 @@
       sendBtnEl.disabled = true;
       sendBtnEl.textContent = "...";
       try {
-        const data = await callBackendChat(task.text, true, Boolean(document.getElementById("optRag")?.checked));
-        addMsg(
-          data.webhook?.ok
-            ? `Approved & sent to webhook (Status: ${data.webhook.status || "OK"}).`
-            : (data.webhook?.error || data.reply || "Approved action processed."),
-          "bot"
-        );
-        if (data.reply) addMsg(data.reply, "bot");
+        const replyEl = addMsg("", "bot");
+        const data = await callBackendChat(task.text, true, Boolean(document.getElementById("optRag")?.checked), chunk => {
+          replyEl.textContent += chunk;
+          messagesEl.scrollTop = messagesEl.scrollHeight;
+        });
+        if (!replyEl.textContent) replyEl.textContent = data.reply || "Approved action processed.";
+        if (data.webhook?.ok) addMsg(`Approved & sent to webhook (Status: ${data.webhook.status || "OK"}).`, "sys");
+        else if (data.webhook?.error) addMsg(data.webhook.error, "sys");
       } catch (e) {
         addMsg(`Approved, but backend action failed: ${e.message}`, "bot");
       } finally {
