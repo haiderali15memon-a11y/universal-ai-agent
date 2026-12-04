@@ -19,6 +19,7 @@ function isAuthorized(req) {
 }
 
 async function createEmbedding(query, apiKey) {
+  const embeddingInput = `task: question answering | query: ${query}`;
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
@@ -30,11 +31,8 @@ async function createEmbedding(query, apiKey) {
         "x-goog-api-key": apiKey,
       },
       body: JSON.stringify({
-        content: { parts: [{ text: query }] },
-        embedContentConfig: {
-          outputDimensionality: DIMENSIONS,
-          taskType: "RETRIEVAL_QUERY",
-        },
+        content: { parts: [{ text: embeddingInput }] },
+        output_dimensionality: DIMENSIONS,
       }),
       signal: controller.signal,
     });
