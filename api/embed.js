@@ -1,13 +1,29 @@
+import { timingSafeEqual } from "node:crypto";
+
 const EMBEDDING_URL =
   "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-2:embedContent";
 const EMBEDDING_DIMENSIONS = 768;
 const MAX_TEXT_LENGTH = 24000;
 const REQUEST_TIMEOUT_MS = 20000;
 
+function isAuthorized(req) {
+  const expected = process.env.RAG_INGEST_SECRET;
+  const header = req.headers.authorization || "";
+  if (!expected || !header.startsWith("Bearer ")) return false;
+  const supplied = Buffer.from(header.slice(7));
+  const expectedBytes = Buffer.from(expected);
+  return supplied.length === expectedBytes.length &&
+    timingSafeEqual(supplied, expectedBytes);
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Only POST requests allowed" });
+  }
+
+  if (!isAuthorized(req)) {
+    return res.status(401).json({ error: "Unauthorized embedding request." });
   }
 
   const apiKey = process.env.GEMINI_API_KEY;
