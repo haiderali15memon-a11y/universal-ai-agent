@@ -41,6 +41,7 @@ function splitIntoChunks(input) {
 }
 
 async function createEmbedding(text, apiKey, title) {
+  const embeddingInput = `title: ${title || "none"} | text: ${text}`;
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 18000);
 
@@ -52,12 +53,8 @@ async function createEmbedding(text, apiKey, title) {
         "x-goog-api-key": apiKey,
       },
       body: JSON.stringify({
-        content: { parts: [{ text }] },
-        embedContentConfig: {
-          outputDimensionality: DIMENSIONS,
-          taskType: "RETRIEVAL_DOCUMENT",
-          title: title || "Untitled document",
-        },
+        content: { parts: [{ text: embeddingInput }] },
+        output_dimensionality: DIMENSIONS,
       }),
       signal: controller.signal,
     });
